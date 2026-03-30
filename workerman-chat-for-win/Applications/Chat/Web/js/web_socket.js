@@ -1,3 +1,5 @@
+'use strict';
+
 // Copyright: Hiroshi Ichikawa <http://gimite.net/en/>
 // License: New BSD License
 // Reference: http://dev.w3.org/html5/websockets/
@@ -30,7 +32,7 @@
     logger.error("Flash Player >= 10.0.0 is required.");
     return;
   }
-  if (location.protocol == "file:") {
+  if (location.protocol === "file:") {
     logger.error(
       "WARNING: web-socket-js doesn't work in file:///... URL " +
       "unless you set Flash Security Settings properly. " +
@@ -46,7 +48,7 @@
    * @param {string} headers
    */
   window.WebSocket = function(url, protocols, proxyHost, proxyPort, headers) {
-    var self = this;
+    const self = this;
     self.__id = WebSocket.__nextId++;
     WebSocket.__instances[self.__id] = self;
     self.readyState = WebSocket.CONNECTING;
@@ -54,7 +56,7 @@
     self.__events = {};
     if (!protocols) {
       protocols = [];
-    } else if (typeof protocols == "string") {
+    } else if (typeof protocols === "string") {
       protocols = [protocols];
     }
     // Uses setTimeout() to make sure __createFlash() runs after the caller sets ws.onopen etc.
@@ -74,7 +76,7 @@
    * @return {boolean}  True for success, false for failure.
    */
   WebSocket.prototype.send = function(data) {
-    if (this.readyState == WebSocket.CONNECTING) {
+    if (this.readyState === WebSocket.CONNECTING) {
       throw "INVALID_STATE_ERR: Web Socket connection has not been established";
     }
     // We use encodeURIComponent() here, because FABridge doesn't work if
@@ -85,7 +87,7 @@
     // preserve all Unicode characters either e.g. "\uffff" in Firefox.
     // Note by wtritch: Hopefully this will not be necessary using ExternalInterface.  Will require
     // additional testing.
-    var result = WebSocket.__flash.send(this.__id, encodeURIComponent(data));
+    const result = WebSocket.__flash.send(this.__id, encodeURIComponent(data));
     if (result < 0) { // success
       return true;
     } else {
@@ -104,7 +106,7 @@
       this.readyState = WebSocket.CLOSED;
       return;
     }
-    if (this.readyState == WebSocket.CLOSED || this.readyState == WebSocket.CLOSING) {
+    if (this.readyState === WebSocket.CLOSED || this.readyState === WebSocket.CLOSING) {
       return;
     }
     this.readyState = WebSocket.CLOSING;
@@ -136,8 +138,8 @@
    */
   WebSocket.prototype.removeEventListener = function(type, listener, useCapture) {
     if (!(type in this.__events)) return;
-    var events = this.__events[type];
-    for (var i = events.length - 1; i >= 0; --i) {
+    let events = this.__events[type];
+    for (let i = events.length - 1; i >= 0; --i) {
       if (events[i] === listener) {
         events.splice(i, 1);
         break;
@@ -152,11 +154,11 @@
    * @return void
    */
   WebSocket.prototype.dispatchEvent = function(event) {
-    var events = this.__events[event.type] || [];
-    for (var i = 0; i < events.length; ++i) {
+    let events = this.__events[event.type] || [];
+    for (let i = 0; i < events.length; ++i) {
       events[i](event);
     }
-    var handler = this["on" + event.type];
+    const handler = this["on" + event.type];
     if (handler) handler.apply(this, [event]);
   };
 
@@ -174,15 +176,15 @@
     }
     
     var jsEvent;
-    if (flashEvent.type == "open" || flashEvent.type == "error") {
+    if (flashEvent.type === "open" || flashEvent.type === "error") {
       jsEvent = this.__createSimpleEvent(flashEvent.type);
-    } else if (flashEvent.type == "close") {
+    } else if (flashEvent.type === "close") {
       jsEvent = this.__createSimpleEvent("close");
       jsEvent.wasClean = flashEvent.wasClean ? true : false;
       jsEvent.code = flashEvent.code;
       jsEvent.reason = flashEvent.reason;
-    } else if (flashEvent.type == "message") {
-      var data = decodeURIComponent(flashEvent.message);
+    } else if (flashEvent.type === "message") {
+      const data = decodeURIComponent(flashEvent.message);
       jsEvent = this.__createMessageEvent("message", data);
     } else {
       throw "unknown event type: " + flashEvent.type;
@@ -194,7 +196,7 @@
   
   WebSocket.prototype.__createSimpleEvent = function(type) {
     if (document.createEvent && window.Event) {
-      var event = document.createEvent("Event");
+      let event = document.createEvent("Event");
       event.initEvent(type, false, false);
       return event;
     } else {
@@ -203,7 +205,7 @@
   };
   
   WebSocket.prototype.__createMessageEvent = function(type, data) {
-    if (window.MessageEvent && typeof(MessageEvent) == "function" && !window.opera) {
+    if (window.MessageEvent && typeof(MessageEvent) === "function" && !window.opera) {
       return new MessageEvent("message", {
         "view": window,
         "bubbles": false,
@@ -211,7 +213,7 @@
         "data": data
       });
     } else if (document.createEvent && window.MessageEvent && !window.opera) {
-      var event = document.createEvent("MessageEvent");
+      const event = document.createEvent("MessageEvent");
     	event.initMessageEvent("message", false, false, data, null, null, window, null);
       return event;
     } else {
@@ -265,17 +267,17 @@
     if (!window.WEB_SOCKET_SUPPRESS_CROSS_DOMAIN_SWF_ERROR &&
         !WEB_SOCKET_SWF_LOCATION.match(/(^|\/)WebSocketMainInsecure\.swf(\?.*)?$/) &&
         WEB_SOCKET_SWF_LOCATION.match(/^\w+:\/\/([^\/]+)/)) {
-      var swfHost = RegExp.$1;
-      if (location.host != swfHost) {
+      const swfHost = RegExp.$1;
+      if (location.host !== swfHost) {
         logger.error(
             "[WebSocket] You must host HTML and WebSocketMain.swf in the same host " +
-            "('" + location.host + "' != '" + swfHost + "'). " +
+            "('" + location.host + "' !== '" + swfHost + "'). " +
             "See also 'How to host HTML file and SWF file in different domains' section " +
             "in README.md. If you use WebSocketMainInsecure.swf, you can suppress this message " +
             "by WEB_SOCKET_SUPPRESS_CROSS_DOMAIN_SWF_ERROR = true;");
       }
     }
-    var container = document.createElement("div");
+    const container = document.createElement("div");
     container.id = "webSocketContainer";
     // Hides Flash box. We cannot use display: none or visibility: hidden because it prevents
     // Flash from loading at least in IE. So we move it out of the screen at (-100, -100).
@@ -290,7 +292,7 @@
       container.style.left = "-100px";
       container.style.top = "-100px";
     }
-    var holder = document.createElement("div");
+    const holder = document.createElement("div");
     holder.id = "webSocketFlash";
     container.appendChild(holder);
     document.body.appendChild(container);
@@ -326,7 +328,7 @@
       WebSocket.__flash = document.getElementById("webSocketFlash");
       WebSocket.__flash.setCallerUrl(location.href);
       WebSocket.__flash.setDebug(!!window.WEB_SOCKET_DEBUG);
-      for (var i = 0; i < WebSocket.__tasks.length; ++i) {
+      for (let i = 0; i < WebSocket.__tasks.length; ++i) {
         WebSocket.__tasks[i]();
       }
       WebSocket.__tasks = [];
@@ -342,8 +344,8 @@
         // Gets events using receiveEvents() instead of getting it from event object
         // of Flash event. This is to make sure to keep message order.
         // It seems sometimes Flash events don't arrive in the same order as they are sent.
-        var events = WebSocket.__flash.receiveEvents();
-        for (var i = 0; i < events.length; ++i) {
+        const events = WebSocket.__flash.receiveEvents();
+        for (const i = 0; i < events.length; ++i) {
           WebSocket.__instances[events[i].webSocketId].__handleEvent(events[i]);
         }
       } catch (e) {
@@ -379,7 +381,7 @@
     if (!window.navigator || !window.navigator.mimeTypes) {
       return false;
     }
-    var mimeType = window.navigator.mimeTypes["application/x-shockwave-flash"];
+    const mimeType = window.navigator.mimeTypes["application/x-shockwave-flash"];
     if (!mimeType || !mimeType.enabledPlugin || !mimeType.enabledPlugin.filename) {
       return false;
     }
